@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Plog</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #f5f0e8; --parchment: #ede6d5; --ink: #1a1612;
+  --ink-soft: #4a3f35; --ink-muted: #8a7d70; --rust: #c0622a;
+  --rust-light: #f0d4c0; --border: rgba(26,22,18,0.12); --card-bg: #faf7f2;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+header { border-bottom: 1px solid var(--border); padding: 0 1.8rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; background: var(--cream); z-index: 100; }
+.logo { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; letter-spacing: -0.02em; }
+.logo em { font-style: italic; color: var(--rust); }
+.header-right { display: flex; align-items: center; gap: 0.7rem; }
+.upload-btn { font-size: 0.8rem; font-weight: 500; color: #fff; background: var(--rust); border: none; cursor: pointer; padding: 0.5rem 1.3rem; border-radius: 2rem; transition: background 0.2s; }
+.upload-btn:hover { background: #a8541f; }
+.new-sec-btn { font-size: 0.8rem; font-weight: 500; color: var(--ink-soft); background: none; border: 1px solid var(--border); cursor: pointer; padding: 0.5rem 1rem; border-radius: 2rem; transition: all 0.2s; }
+.new-sec-btn:hover { background: var(--parchment); }
+
+.app { display: flex; flex: 1; }
+
+aside { width: 220px; min-height: calc(100vh - 64px); border-right: 1px solid var(--border); padding: 1.5rem 0; position: sticky; top: 64px; align-self: flex-start; flex-shrink: 0; }
+.sb-label { font-size: 0.63rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-muted); padding: 0 1.1rem; margin-bottom: 0.4rem; }
+.sb-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.52rem 1.1rem; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; color: var(--ink-soft); transition: all 0.15s; position: relative; }
+.sb-item:hover { background: var(--parchment); color: var(--ink); }
+.sb-item.active { background: var(--rust-light); color: var(--rust); font-weight: 500; }
+.sb-item.active::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; background: var(--rust); border-radius: 0 2px 2px 0; }
+.sb-icon { font-size: 0.95rem; flex-shrink: 0; }
+.sb-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-badge { font-size: 0.68rem; background: var(--parchment); color: var(--ink-muted); padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+.sb-item.active .sb-badge { background: rgba(192,98,42,0.15); color: var(--rust); }
+.sb-divider { border: none; border-top: 1px solid var(--border); margin: 0.8rem 1.1rem; }
+.sec-btns { display: flex; gap: 3px; opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
+.sb-item:hover .sec-btns, .sb-item.active .sec-btns { opacity: 1; }
+.sec-btn { width: 20px; height: 20px; border-radius: 4px; border: none; background: none; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); transition: all 0.15s; }
+.sec-btn:hover { background: rgba(26,22,18,0.1); color: var(--ink); }
+.sec-btn.del:hover { background: #fde8e0; color: var(--rust); }
+
+main { flex: 1; padding: 2rem 2.5rem 5rem; min-width: 0; }
+.pg-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.8rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.pg-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
+.pg-title em { font-style: italic; color: var(--rust); }
+.pg-meta { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.25rem; }
+
+.filter-row { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-btn { font-size: 0.73rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); background: none; border: 1px solid var(--border); cursor: pointer; padding: 0.32rem 0.85rem; border-radius: 2rem; transition: all 0.2s; }
+.filter-btn:hover { border-color: rgba(26,22,18,0.3); color: var(--ink); }
+.filter-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+.sub-sec { margin-bottom: 2.5rem; }
+.sub-hdr { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.9rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border); }
+.sub-title { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+.sub-count { font-size: 0.73rem; color: var(--ink-muted); }
+
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 0.75rem; }
+.photo-card { position: relative; border-radius: 6px; overflow: hidden; aspect-ratio: 4/3; background: var(--parchment); cursor: pointer; transition: transform 0.22s ease; }
+.photo-card:hover { transform: scale(1.02); }
+.photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,22,18,0.62) 0%, transparent 55%); opacity: 0; transition: opacity 0.22s; display: flex; align-items: flex-end; padding: 0.65rem; }
+.photo-card:hover .photo-overlay { opacity: 1; }
+.photo-nm { color: #fff; font-size: 0.7rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.photo-del { position: absolute; top: 0.42rem; right: 0.42rem; width: 23px; height: 23px; border-radius: 50%; background: rgba(26,22,18,0.55); border: none; color: #fff; font-size: 11px; cursor: pointer; display: none; align-items: center; justify-content: center; transition: background 0.2s; }
+.photo-card:hover .photo-del { display: flex; }
+.photo-del:hover { background: rgba(192,98,42,0.9); }
+.photo-tag { position: absolute; top: 0.42rem; left: 0.42rem; font-size: 0.62rem; background: rgba(245,240,232,0.92); color: var(--ink); padding: 2px 6px; border-radius: 999px; }
+
+.doc-list { display: flex; flex-direction: column; gap: 0.55rem; }
+.doc-card { display: flex; align-items: center; gap: 0.9rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem 1rem; transition: border-color 0.2s; }
+.doc-card:hover { border-color: rgba(26,22,18,0.28); }
+.doc-ico { width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.doc-ico.pdf { background: #fde8e0; } .doc-ico.word { background: #dce9ff; } .doc-ico.text { background: #e8f5e9; } .doc-ico.other { background: var(--parchment); }
+.doc-info { flex: 1; min-width: 0; }
+.doc-nm { font-size: 0.86rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-mt { font-size: 0.7rem; color: var(--ink-muted); margin-top: 0.12rem; }
+.doc-tag { font-size: 0.63rem; background: var(--rust-light); color: var(--rust); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; white-space: nowrap; }
+.doc-acts { display: flex; gap: 0.35rem; flex-shrink: 0; }
+.doc-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: none; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.doc-btn:hover { background: var(--parchment); }
+.doc-btn.del:hover { background: #fde8e0; color: var(--rust); }
+
+.empty { text-align: center; padding: 2.8rem 2rem; border: 1.5px dashed var(--border); border-radius: 8px; }
+.empty-ico { font-size: 2rem; margin-bottom: 0.65rem; opacity: 0.3; }
+.empty p { font-size: 0.83rem; color: var(--ink-muted); line-height: 1.65; }
+.empty-cta { display: inline-block; margin-top: 0.85rem; font-size: 0.77rem; font-weight: 500; letter-spacing: 0.06em; color: var(--rust); background: var(--rust-light); border: none; cursor: pointer; padding: 0.45rem 1rem; border-radius: 2rem; text-transform: uppercase; }
+
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(26,22,18,0.9); z-index: 300; align-items: center; justify-content: center; padding: 2rem; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 4px; object-fit: contain; }
+.lb-x { position: fixed; top: 1.2rem; right: 1.2rem; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lb-x:hover { background: rgba(255,255,255,0.25); }
+
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(26,22,18,0.45); z-index: 200; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--cream); border-radius: 12px; padding: 1.8rem; width: 100%; max-width: 430px; box-shadow: 0 24px 60px rgba(26,22,18,0.2); }
+.modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; margin-bottom: 1.1rem; }
+.m-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.1rem; }
+.m-tab { flex: 1; padding: 0.45rem; border: 1px solid var(--border); border-radius: 6px; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; text-transform: uppercase; color: var(--ink-muted); }
+.m-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.f-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.35rem; }
+.f-select, .f-input { width: 100%; padding: 0.52rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); font-family: 'DM Sans', sans-serif; font-size: 0.86rem; color: var(--ink); outline: none; margin-bottom: 0.95rem; transition: border-color 0.2s; }
+.f-select:focus, .f-input:focus { border-color: rgba(26,22,18,0.35); }
+.drop-zone { border: 2px dashed var(--border); border-radius: 8px; padding: 2rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 0.9rem; }
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--rust); background: var(--rust-light); }
+.drop-zone p { font-size: 0.83rem; color: var(--ink-muted); line-height: 1.6; }
+.drop-zone strong { color: var(--ink); }
+#file-input { display: none; }
+.m-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.4rem; }
+.btn-cancel { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500; padding: 0.48rem 1.05rem; border: 1px solid var(--border); border-radius: 2rem; background: none; cursor: pointer; transition: all 0.2s; }
+.btn-cancel:hover { background: var(--parchment); }
+.btn-ok { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500; padding: 0.48rem 1.2rem; border: none; border-radius: 2rem; background: var(--rust); color: #fff; cursor: pointer; transition: all 0.2s; }
+.btn-ok:hover { background: #a8541f; }
+
+footer { text-align: center; padding: 1.5rem; font-size: 0.72rem; color: var(--ink-muted); border-top: 1px solid var(--border); letter-spacing: 0.08em; }
+@media (max-width: 640px) { aside { display: none; } main { padding: 1.5rem 1rem 4rem; } header { padding: 0 1rem; } .photo-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">my <em>plog</em></div>
+  <div class="header-right">
+    <button class="new-sec-btn" onclick="openSecModal()">+ New Section</button>
+    <button class="upload-btn" onclick="openUploadModal()">+ Upload</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside id="sidebar">
+    <div class="sb-label">Library</div>
+    <button class="sb-item active" onclick="goView('all',this)">
+      <span class="sb-icon">🗂</span><span class="sb-name">All Items</span>
+      <span class="sb-badge" id="b-all">0</span>
+    </button>
+    <button class="sb-item" onclick="goView('photos',this)">
+      <span class="sb-icon">🖼</span><span class="sb-name">Photos</span>
+      <span class="sb-badge" id="b-photos">0</span>
+    </button>
+    <button class="sb-item" onclick="goView('docs',this)">
+      <span class="sb-icon">📄</span><span class="sb-name">Documents</span>
+      <span class="sb-badge" id="b-docs">0</span>
+    </button>
+    <hr class="sb-divider">
+    <div class="sb-label">Sections</div>
+    <div id="sec-nav"></div>
+  </aside>
+  <main id="content"></main>
+</div>
+
+<footer>my plog &nbsp;·&nbsp; all files stored locally in your browser</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lb">
+  <button class="lb-x" onclick="closeLb()">✕</button>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-bg" id="up-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>Upload to your plog</h3>
+    <div class="m-tabs">
+      <button class="m-tab active" id="t-photo" onclick="setUpTab('photo')">Photo</button>
+      <button class="m-tab" id="t-doc" onclick="setUpTab('doc')">Document</button>
+    </div>
+    <div class="f-label">Add to section</div>
+    <select class="f-select" id="up-sec"></select>
+    <div class="drop-zone" id="dz" onclick="document.getElementById('file-input').click()">
+      <p><strong>Click to browse</strong> or drag & drop<br><span id="dz-hint">JPG, PNG, WEBP, GIF</span></p>
+    </div>
+    <input type="file" id="file-input" multiple>
+    <div class="m-footer"><button class="btn-cancel" onclick="closeUpModal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- SECTION MODAL -->
+<div class="modal-bg" id="sec-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="sec-modal-title">Create a section</h3>
+    <div class="f-label">Name</div>
+    <input class="f-input" id="sec-name" placeholder="e.g. Travel, Work, Family…" maxlength="40">
+    <div class="f-label">Icon (emoji)</div>
+    <input class="f-input" id="sec-icon" placeholder="📁" maxlength="4">
+    <div class="m-footer">
+      <button class="btn-cancel" onclick="closeSecModal()">Cancel</button>
+      <button class="btn-ok" onclick="saveSection()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let photos   = JSON.parse(localStorage.getItem('plog_photos')   || '[]');
+let docs     = JSON.parse(localStorage.getItem('plog_docs')     || '[]');
+let sections = JSON.parse(localStorage.getItem('plog_sections') || '[]');
+let view     = 'all';
+let filter   = 'all';
+let upTab    = 'photo';
+let editSecId = null;
+
+const uid = () => Math.random().toString(36).slice(2,9);
+const save = () => {
+  localStorage.setItem('plog_photos',   JSON.stringify(photos));
+  localStorage.setItem('plog_docs',     JSON.stringify(docs));
+  localStorage.setItem('plog_sections', JSON.stringify(sections));
+};
+
+function render() { renderSidebar(); renderContent(); }
+
+// SIDEBAR
+function renderSidebar() {
+  document.getElementById('b-all').textContent    = photos.length + docs.length;
+  document.getElementById('b-photos').textContent = photos.length;
+  document.getElementById('b-docs').textContent   = docs.length;
+  const nav = document.getElementById('sec-nav');
+  nav.innerHTML = '';
+  if (!sections.length) {
+    nav.innerHTML = '<div style="padding:0.5rem 1.1rem;font-size:0.78rem;color:var(--ink-muted);font-style:italic">No sections yet</div>';
+    return;
+  }
+  sections.forEach(s => {
+    const cnt = photos.filter(p=>p.sec===s.id).length + docs.filter(d=>d.sec===s.id).length;
+    const btn = document.createElement('button');
+    btn.className = 'sb-item' + (view===s.id?' active':'');
+    btn.innerHTML = `<span class="sb-icon">${s.icon||'📁'}</span><span class="sb-name">${s.name}</span>
+      <div class="sec-btns">
+        <button class="sec-btn" onclick="event.stopPropagation();editSec('${s.id}')">✏</button>
+        <button class="sec-btn del" onclick="event.stopPropagation();deleteSec('${s.id}')">✕</button>
+      </div>
+      <span class="sb-badge">${cnt}</span>`;
+    btn.onclick = e => { if(e.target.closest('.sec-btn')) return; setView(s.id, btn); };
+    nav.appendChild(btn);
+  });
+}
+
+function goView(v, btn) {
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  view = v; filter = 'all'; renderContent();
+}
+function setView(v, btn) {
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  view = v; filter = 'all'; renderContent();
+}
+
+// CONTENT
+function renderContent() {
+  const el = document.getElementById('content');
+  el.innerHTML = '';
+  let vPhotos, vDocs, title, meta;
+  if (view==='all')    { vPhotos=photos; vDocs=docs; title='All <em>Items</em>'; meta=`${photos.length+docs.length} items`; }
+  else if (view==='photos') { vPhotos=photos; vDocs=[]; title='All <em>Photos</em>'; meta=`${photos.length} photos`; }
+  else if (view==='docs')   { vPhotos=[]; vDocs=docs; title='All <em>Documents</em>'; meta=`${docs.length} documents`; }
+  else {
+    const s = sections.find(x=>x.id===view);
+    if (!s) { view='all'; return renderContent(); }
+    vPhotos = photos.filter(p=>p.sec===s.id);
+    vDocs   = docs.filter(d=>d.sec===s.id);
+    title   = `${s.icon||'📁'} <em>${s.name}</em>`;
+    meta    = `${vPhotos.length+vDocs.length} items in section`;
+  }
+
+  // header
+  const hdr = document.createElement('div');
+  hdr.className = 'pg-hdr';
+  hdr.innerHTML = `<div><div class="pg-title">${title}</div><div class="pg-meta">${meta}</div></div>`;
+  el.appendChild(hdr);
+
+  // filter pills (only when both types exist)
+  if (vPhotos.length>0 && vDocs.length>0) {
+    const fr = document.createElement('div');
+    fr.className = 'filter-row';
+    [['all','Everything'],['photos','Photos'],['docs','Documents']].forEach(([v,l])=>{
+      const b = document.createElement('button');
+      b.className = 'filter-btn'+(filter===v?' active':'');
+      b.textContent = l;
+      b.onclick = ()=>{ filter=v; renderContent(); };
+      fr.appendChild(b);
+    });
+    el.appendChild(fr);
+  }
+
+  const fp = filter==='docs' ? [] : vPhotos;
+  const fd = filter==='photos' ? [] : vDocs;
+
+  if (fp.length) {
+    const block = document.createElement('div');
+    block.className = 'sub-sec';
+    block.innerHTML = `<div class="sub-hdr"><span class="sub-title">Photos</span><span class="sub-count">${fp.length}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'photo-grid';
+    fp.forEach(p => {
+      const i = photos.indexOf(p);
+      const sec = (view==='all'||view==='photos') ? sections.find(s=>s.id===p.sec) : null;
+      const c = document.createElement('div');
+      c.className = 'photo-card';
+      c.innerHTML = `<img src="${p.data}" alt="${p.name}" onclick="openLb('${p.data}')">
+        <div class="photo-overlay"><span class="photo-nm">${p.name}</span></div>
+        ${sec?`<span class="photo-tag">${sec.icon||'📁'} ${sec.name}</span>`:''}
+        <button class="photo-del" onclick="event.stopPropagation();delPhoto(${i})">✕</button>`;
+      grid.appendChild(c);
+    });
+    block.appendChild(grid);
+    el.appendChild(block);
+  }
+
+  if (fd.length) {
+    const block = document.createElement('div');
+    block.className = 'sub-sec';
+    block.innerHTML = `<div class="sub-hdr"><span class="sub-title">Documents</span><span class="sub-count">${fd.length}</span></div>`;
+    const list = document.createElement('div');
+    list.className = 'doc-list';
+    fd.forEach(d => {
+      const i = docs.indexOf(d);
+      const ic = d.type.includes('pdf')?'pdf':(d.type.includes('word')||d.name.match(/\.docx?$/))?'word':d.type.includes('text')?'text':'other';
+      const em = ic==='pdf'?'📕':ic==='word'?'📘':ic==='text'?'📗':'📁';
+      const sz = d.size<1024?d.size+' B':d.size<1048576?(d.size/1024).toFixed(1)+' KB':(d.size/1048576).toFixed(1)+' MB';
+      const sec = (view==='all'||view==='docs') ? sections.find(s=>s.id===d.sec) : null;
+      const c = document.createElement('div');
+      c.className = 'doc-card';
+      c.innerHTML = `<div class="doc-ico ${ic}">${em}</div>
+        <div class="doc-info"><div class="doc-nm">${d.name}</div><div class="doc-mt">${sz} · ${d.date}</div></div>
+        ${sec?`<span class="doc-tag">${sec.icon||'📁'} ${sec.name}</span>`:''}
+        <div class="doc-acts">
+          <button class="doc-btn" title="Download" onclick="dlDoc(${i})">⬇</button>
+          <button class="doc-btn del" title="Delete" onclick="delDoc(${i})">✕</button>
+        </div>`;
+      list.appendChild(c);
+    });
+    block.appendChild(list);
+    el.appendChild(block);
+  }
+
+  if (!fp.length && !fd.length) {
+    const isSec = !['all','photos','docs'].includes(view);
+    const sec = isSec ? sections.find(s=>s.id===view) : null;
+    el.innerHTML += `<div class="empty">
+      <div class="empty-ico">${sec?sec.icon||'📁':'🗂'}</div>
+      <p>${isSec?'This section is empty.<br>Upload something and assign it here.':'Nothing here yet.<br>Upload your first photo or document.'}</p>
+      <button class="empty-cta" onclick="openUploadModal()">+ Upload</button>
+    </div>`;
+  }
+}
+
+// ACTIONS
+function delPhoto(i) { photos.splice(i,1); save(); render(); }
+function delDoc(i)   { docs.splice(i,1);   save(); render(); }
+function dlDoc(i)    { const a=document.createElement('a'); a.href=docs[i].data; a.download=docs[i].name; a.click(); }
+function openLb(src) { document.getElementById('lb-img').src=src; document.getElementById('lb').classList.add('open'); }
+function closeLb()   { document.getElementById('lb').classList.remove('open'); }
+
+// UPLOAD MODAL
+function openUploadModal() {
+  const sel = document.getElementById('up-sec');
+  sel.innerHTML = '<option value="">— No section —</option>';
+  sections.forEach(s => {
+    const o = document.createElement('option');
+    o.value=s.id; o.textContent=`${s.icon||'📁'} ${s.name}`;
+    if (view===s.id) o.selected=true;
+    sel.appendChild(o);
+  });
+  document.getElementById('up-modal').classList.add('open');
+}
+function closeUpModal() { document.getElementById('up-modal').classList.remove('open'); }
+
+function setUpTab(tab) {
+  upTab = tab;
+  document.getElementById('t-photo').classList.toggle('active', tab==='photo');
+  document.getElementById('t-doc').classList.toggle('active',   tab==='doc');
+  document.getElementById('dz-hint').textContent = tab==='photo' ? 'JPG, PNG, WEBP, GIF' : 'PDF, DOCX, TXT and more';
+  document.getElementById('file-input').accept   = tab==='photo' ? 'image/*' : '*';
+}
+
+const fi = document.getElementById('file-input');
+const dz = document.getElementById('dz');
+fi.addEventListener('change', ()=>handleFiles(fi.files));
+dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('dragover');});
+dz.addEventListener('dragleave', ()=>dz.classList.remove('dragover'));
+dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('dragover');handleFiles(e.dataTransfer.files);});
+
+function handleFiles(files) {
+  const secId = document.getElementById('up-sec').value || null;
+  const date  = new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+  Array.from(files).forEach(file=>{
+    const r = new FileReader();
+    r.onload = ev => {
+      if (file.type.startsWith('image/') && upTab==='photo') {
+        photos.unshift({id:uid(), name:file.name, data:ev.target.result, date, sec:secId});
+      } else {
+        docs.unshift({id:uid(), name:file.name, data:ev.target.result, type:file.type, size:file.size, date, sec:secId});
+      }
+      save(); render();
+    };
+    r.readAsDataURL(file);
+  });
+  closeUpModal();
+}
+
+// SECTION MODAL
+function openSecModal(id) {
+  editSecId = id||null;
+  const s = id ? sections.find(x=>x.id===id) : null;
+  document.getElementById('sec-modal-title').textContent = s ? 'Edit section' : 'Create a section';
+  document.getElementById('sec-name').value = s ? s.name : '';
+  document.getElementById('sec-icon').value = s ? (s.icon||'') : '';
+  document.getElementById('sec-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('sec-name').focus(), 80);
+}
+function closeSecModal() { document.getElementById('sec-modal').classList.remove('open'); }
+
+function saveSection() {
+  const name = document.getElementById('sec-name').value.trim();
+  const icon = document.getElementById('sec-icon').value.trim() || '📁';
+  if (!name) { document.getElementById('sec-name').focus(); return; }
+  if (editSecId) {
+    const s = sections.find(x=>x.id===editSecId);
+    if (s) { s.name=name; s.icon=icon; }
+  } else {
+    sections.push({id:uid(), name, icon});
+  }
+  save(); render(); closeSecModal();
+}
+
+function editSec(id)   { openSecModal(id); }
+function deleteSec(id) {
+  if (!confirm('Delete this section? Files will become unassigned.')) return;
+  photos.forEach(p=>{ if(p.sec===id) p.sec=null; });
+  docs.forEach(d=>{ if(d.sec===id) d.sec=null; });
+  sections = sections.filter(s=>s.id!==id);
+  if (view===id) view='all';
+  save(); render();
+}
+
+// KEYBOARD + MODAL CLOSE
+document.getElementById('up-modal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeUpModal(); });
+document.getElementById('sec-modal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeSecModal(); });
+document.getElementById('lb').addEventListener('click', closeLb);
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') { closeLb(); closeUpModal(); closeSecModal(); }
+  if (e.key==='Enter' && document.getElementById('sec-modal').classList.contains('open')) {
+    if (document.activeElement!==document.getElementById('sec-icon')) saveSection();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
